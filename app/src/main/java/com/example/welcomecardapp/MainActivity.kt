@@ -1,3 +1,4 @@
+// package
 package com.example.welcomecardapp
 
 import android.os.Bundle

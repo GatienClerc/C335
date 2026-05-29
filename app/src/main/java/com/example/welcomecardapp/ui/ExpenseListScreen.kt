@@ -90,73 +90,60 @@ fun ExpenseListScreen(
             }
         )
         Spacer(modifier = Modifier.height(16.dp))
-        if (expenses.isEmpty()) {
-            Text("Aucune dépense enregistrée.")
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(
-                    items = filteredExpenses,
-                    key = { it.id }
-                ) { expense ->
-                    ExpenseCard(
-                        expense = expense,
-                        onDeleteClick = {
-                            expenseToDelete = expense
-                        }
-                    )
-                }
+        when {
+            expenses.isEmpty() -> {
+                Text("Aucune dépense enregistrée.")
             }
-        }
-    }
-
-    when {
-        expenses.isEmpty() -> {
-            Text("Aucune dépense enregistrée.")
-        }
-        filteredExpenses.isEmpty() -> {
-            Text("Aucune dépense pour cette catégorie.")
-        }
-        else -> {
-            LazyColumn {
-                items(
-                    items = filteredExpenses,
-                    key = { it.id }
-                ) { expense ->
-                    // carte de dépense
-                    val pendingDelete = expenseToDelete
-                    if (pendingDelete != null) {
-                        AlertDialog(
-                            onDismissRequest = {
-                                expenseToDelete = null
-                            },
-                            title = {
-                                Text("Supprimer la dépense")
-                            },
-                            text = {
-                                Text("Voulez-vous vraiment supprimer cette dépense ?")
-                            },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        scope.launch {
-                                            dao.deleteExpense(pendingDelete)
+            filteredExpenses.isEmpty() -> {
+                Text("Aucune dépense pour cette catégorie.")
+            }
+            else -> {
+                LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                    items(
+                        items = filteredExpenses,
+                        key = { it.id }
+                    ) { expense ->
+                        val pendingDelete = expenseToDelete
+                        if (pendingDelete != null) {
+                            AlertDialog(
+                                onDismissRequest = {
+                                    expenseToDelete = null
+                                },
+                                title = {
+                                    Text("Supprimer la dépense")
+                                },
+                                text = {
+                                    Text("Voulez-vous vraiment supprimer cette dépense ?")
+                                },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                dao.deleteExpense(pendingDelete)
+                                            }
+                                            expenseToDelete = null
                                         }
-                                        expenseToDelete = null
+                                    ) {
+                                        Text("Supprimer")
                                     }
-                                ) {
-                                    Text("Supprimer")
-                                }
-                            },
-                            dismissButton = {
-                                OutlinedButton(
-                                    onClick = {
-                                        expenseToDelete = null
+                                },
+                                dismissButton = {
+                                    OutlinedButton(
+                                        onClick = {
+                                            expenseToDelete = null
+                                        }
+                                    ) {
+                                        Text("Annuler")
                                     }
-                                ) {
-                                    Text("Annuler")
                                 }
+                            )
+                        }
+                        ExpenseCard(
+                            expense = expense,
+                            onDeleteClick = {
+                                expenseToDelete = expense
                             }
                         )
                     }

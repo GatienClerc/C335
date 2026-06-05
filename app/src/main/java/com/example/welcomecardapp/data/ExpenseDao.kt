@@ -28,4 +28,7 @@ interface ExpenseDao {
 
     @Query("SELECT SUM(amount) FROM expenses WHERE category = :category")
     fun getTotalByCategory(category: String): Flow<Double?>
+
+    @Query("SELECT AVG(amount) FROM expenses")
+    fun getAverageAmount(): Flow<Double?>
 }
